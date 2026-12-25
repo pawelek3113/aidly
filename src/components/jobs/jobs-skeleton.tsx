@@ -32,3 +32,12 @@ export const JobsOffersSkeleton = () => {
     </div>
   );
 };
+
+export const JobsGraphSkeleton = () => {
+  return (
+    <div className="flex flex-col flex-wrap gap-4">
+      <Skeleton className="bg-chocolate-muted h-6 w-2/3" />
+      <Skeleton className="bg-chocolate-muted h-80 w-72" />
+    </div>
+  );
+};

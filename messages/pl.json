@@ -41,6 +41,9 @@
     "subheading": "Wybierz narzędzie, z którego chcesz skorzystać."
   },
   "jobs": {
+    "graph": {
+      "heading": "Wykres ofert prac"
+    },
     "statuses": {
       "applied": "Aplikowano",
       "interviewed": "Rozmowa się odbyła",

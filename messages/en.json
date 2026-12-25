@@ -41,6 +41,9 @@
     "subheading": "Choose a tool you want to use."
   },
   "jobs": {
+    "graph": {
+      "heading": "Job offers' graph"
+    },
     "statuses": {
       "applied": "Applied",
       "interviewed": "Interviewed",
