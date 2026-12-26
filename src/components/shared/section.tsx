@@ -61,7 +61,7 @@ export const Section = ({
         className={cn(
           "flex flex-row items-center gap-4",
           rightArrow && "flex-row-reverse justify-between",
-          clickable && "cursor-pointer"
+          clickable && "cursor-pointer select-none"
         )}
       >
         {!nonExpandable && !arrowDisabled && (
