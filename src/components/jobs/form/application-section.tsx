@@ -26,12 +26,12 @@ import { DetailTile } from "../detail-tile";
 
 export const ApplicationSection = () => {
   const t = useTranslations();
-  const { control, setValue, resetField } = useFormContext<JobOfferFormInput>();
+  const { control, setValue, resetField, getValues } =
+    useFormContext<JobOfferFormInput>();
   const { errors } = useFormState({ control });
 
   const hasApplied = useWatch({ control, name: "hasApplied" });
   const interviewHappened = useWatch({ control, name: "interviewHappened" });
-  const status = useWatch({ control, name: "status" });
 
   return (
     <Section
@@ -93,12 +93,18 @@ export const ApplicationSection = () => {
                   id="interviewHappened"
                   checked={field.value}
                   onCheckedChange={(checked) => {
+                    field.onChange(checked);
                     setValue("interviewCount", Number(checked), {
                       shouldValidate: true,
                       shouldDirty: true,
                       shouldTouch: true,
                     });
-                    field.onChange(checked);
+                    const currentStatus = getValues("status") ?? "saved";
+                    if (!isTerminalStatus(currentStatus)) {
+                      setValue("status", checked ? "interviewed" : "applied", {
+                        shouldValidate: true,
+                      });
+                    }
                   }}
                 />
               </Field>
@@ -112,26 +118,28 @@ export const ApplicationSection = () => {
               render={({ field, fieldState }) => (
                 <Field
                   data-invalid={fieldState.invalid}
-                  className="max-w-fit flex-row items-center gap-4"
+                  className="max-w-fit items-center gap-3"
                 >
-                  <FieldLabel htmlFor="interviewCount">
-                    {t("jobs.create.form.labels.application.interview.count")}
-                  </FieldLabel>
+                  <div className="flex flex-row gap-4">
+                    <FieldLabel htmlFor="interviewCount">
+                      {t("jobs.create.form.labels.application.interview.count")}
+                    </FieldLabel>
 
-                  <Input
-                    {...field}
-                    onChange={(e) => {
-                      const v = e.target.valueAsNumber;
-                      field.onChange(Number.isNaN(v) ? undefined : v);
-                    }}
-                    value={field.value ?? ""}
-                    id="interviewCount"
-                    autoComplete="off"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="1"
-                    type="number"
-                  />
-
+                    <Input
+                      {...field}
+                      onChange={(e) => {
+                        const v = e.target.valueAsNumber;
+                        field.onChange(Number.isNaN(v) ? null : v);
+                      }}
+                      value={field.value ?? ""}
+                      id="interviewCount"
+                      autoComplete="off"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="1"
+                      type="number"
+                      className="w-16"
+                    />
+                  </div>
                   {fieldState.invalid && (
                     <TranslatedFieldError error={fieldState.error} />
                   )}
@@ -161,11 +169,13 @@ export const ApplicationSection = () => {
                         key={s}
                         checked={s === field.value}
                         onCheckedChange={(checked) => {
-                          if (checked) {
-                            field.onChange(s);
-                          } else {
-                            field.onChange("applied");
-                          }
+                          field.onChange(
+                            checked
+                              ? s
+                              : interviewHappened
+                                ? "interviewed"
+                                : "applied"
+                          );
                         }}
                         id={`${field.name}_${s}`}
                         aria-invalid={fieldState.invalid}
@@ -177,29 +187,27 @@ export const ApplicationSection = () => {
               </FieldSet>
             )}
           />
-          {status !== "ghosted" && (
-            <Controller
-              name="feedback"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="feedback">
-                    {t("jobs.create.form.labels.application.feedback")}
-                  </FieldLabel>
-                  <Textarea
-                    {...field}
-                    id="feedback"
-                    value={field.value ?? ""}
-                    aria-invalid={fieldState.invalid}
-                    className="resize-y"
-                  />
-                  {fieldState.invalid && (
-                    <TranslatedFieldError error={fieldState.error} />
-                  )}
-                </Field>
-              )}
-            />
-          )}
+          <Controller
+            name="feedback"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="feedback">
+                  {t("jobs.create.form.labels.application.feedback")}
+                </FieldLabel>
+                <Textarea
+                  {...field}
+                  id="feedback"
+                  value={field.value ?? ""}
+                  aria-invalid={fieldState.invalid}
+                  className="resize-y"
+                />
+                {fieldState.invalid && (
+                  <TranslatedFieldError error={fieldState.error} />
+                )}
+              </Field>
+            )}
+          />
         </>
       )}
       {errors.status && <TranslatedFieldError error={errors.status} />}

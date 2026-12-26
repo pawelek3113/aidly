@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { type JobOfferFormInput } from "@/lib/schemas/job-offer";
-import { format } from "date-fns";
+import { format, startOfToday } from "date-fns";
 import { useTranslations } from "next-intl";
 import { Controller, useFormContext } from "react-hook-form";
 
@@ -80,7 +80,7 @@ export const AdditionalDetailsSection = () => {
               />
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
-                  // TODO: accept only future dates here, and on the backend (schema)
+                  disabled={{ before: startOfToday() }}
                   mode="single"
                   selected={field.value ?? undefined}
                   onSelect={field.onChange}

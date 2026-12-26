@@ -74,7 +74,7 @@ export const JobCreation = () => {
       hasApplied: false,
       status: INITIAL_STATUS,
       interviewHappened: false,
-      interviewCount: 0,
+      interviewCount: null,
       contract: "mandate",
       expirationDate: null,
       feedback: null,

@@ -70,7 +70,7 @@ export const WorkStyleSection = () => {
         heading={t("jobs.create.form.labels.address.sectionHeading")}
         rightArrow
         clickable
-        className="border-chocolate-border border-l-4 pl-2"
+        className="border-chocolate-muted rounded-4xl border-x-4 px-4 py-2"
         contentClassName="gap-4"
         headingClassName="text-xl"
       >
