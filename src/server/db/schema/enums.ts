@@ -21,8 +21,8 @@ export const workModeEnum = pgEnum("work_mode_enum", [
 
 export const offerStatusEnum = pgEnum("offer_status_enum", [
   "saved",
-  "applied", // instead of hasApplied
-  "interviewed", // after interview
+  "applied", // hasApplied
+  "interviewed",
   "rejected",
   "hired",
   "ghosted",

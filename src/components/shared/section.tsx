@@ -1,11 +1,11 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { MouseEvent, ReactNode, useState } from "react";
 import { BrandHeading } from "../brand/brand-heading";
 import { Button } from "../ui/button";
 
-type SectionProps = {
+export type SectionProps = {
   children?: ReactNode;
   className?: string;
   contentClassName?: string;
@@ -17,6 +17,9 @@ type SectionProps = {
   clickable?: boolean;
   headingClassName?: string;
   arrowDisabled?: boolean;
+
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 };
 
 export const Section = ({
@@ -31,18 +34,24 @@ export const Section = ({
   clickable,
   headingClassName,
   arrowDisabled,
+  expanded,
+  onExpandedChange,
 }: SectionProps) => {
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [internalExpanded, setInternalExpanded] = useState(initialExpanded);
+
+  const isExpanded = expanded ?? internalExpanded;
 
   const caretDown = "M16 24 L32 40 L48 24";
   const caretUp = "M16 40 L32 24 L48 40";
 
   const handleClick = (_e: MouseEvent<HTMLElement>) => {
-    setExpanded(!expanded);
+    const next = !isExpanded;
+    setInternalExpanded(next);
+    onExpandedChange?.(next);
   };
 
   return (
-    <section className={cn("flex flex-col gap-2", className)}>
+    <section className={cn("flex flex-col", className)}>
       <div
         {...(clickable && {
           tabIndex: 0,
@@ -52,11 +61,12 @@ export const Section = ({
         className={cn(
           "flex flex-row items-center gap-4",
           rightArrow && "flex-row-reverse justify-between",
-          clickable && "cursor-pointer"
+          clickable && "cursor-pointer select-none"
         )}
       >
         {!nonExpandable && !arrowDisabled && (
           <Button
+            type="button"
             variant="ghost"
             size="icon-3xl"
             onClick={(e) => {
@@ -75,7 +85,7 @@ export const Section = ({
                 strokeLinejoin="round"
                 strokeWidth="3"
                 initial={false}
-                animate={{ d: expanded ? caretDown : caretUp }}
+                animate={{ d: isExpanded ? caretDown : caretUp }}
                 transition={{ duration: 0.1, ease: "easeInOut" }}
               />
             </svg>
@@ -94,23 +104,26 @@ export const Section = ({
 
         {heading && typeof heading !== "string" && heading}
       </div>
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            className={cn(
-              "flex flex-col gap-2 overflow-hidden",
-              contentClassName
-            )}
-            key="content"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <motion.div
+        className="overflow-hidden"
+        initial={false}
+        animate={{
+          opacity: +isExpanded,
+          height: isExpanded ? "auto" : 0,
+        }}
+        transition={{ duration: 0.2, ease: "easeInOut" }}
+        inert={!isExpanded}
+      >
+        <div
+          className={cn(
+            "flex flex-col gap-2",
+            !nonExpandable && "pt-2",
+            contentClassName
+          )}
+        >
+          {children}
+        </div>
+      </motion.div>
     </section>
   );
 };

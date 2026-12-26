@@ -97,28 +97,53 @@
     },
     "create": {
       "errors": {
+        "address": {
+          "city": {
+            "too_long": "Nazwa miasta jest za długa."
+          },
+          "country": {
+            "too_long": "Nazwa państwa jest za długa."
+          },
+          "street": {
+            "too_long": "Nazwa ulicy jest za długa."
+          },
+          "streetNumber": {
+            "too_long": "Numer budynku jest za długi."
+          },
+          "apartmentNumber": {
+            "too_long": "Numer lokalu jest za długi."
+          }
+        },
         "skills": {
-          "maxLength": "Tytuł umiejętności jest za długi."
+          "maxLength": "Tytuł umiejętności jest za długi.",
+          "minLength": "Tytuł umiejętności jest za krótki."
         },
         "company": {
-          "name": "Nazwa firmy jest wymagana.",
+          "name": {
+            "required": "Nazwa firmy jest wymagana.",
+            "too_long": "Nazwa firmy jest za długa."
+          },
           "notFound": "Podana firma nie została znaleziona"
         },
         "offer": {
           "role": {
-            "required": "Stanowisko jest wymagane."
+            "required": "Stanowisko jest wymagane.",
+            "too_long": "Nazwa stanowiska jest za długa."
           },
           "url": {
-            "notAnUrl": "Podany tekst to nie jest link.",
+            "not_url": "Podany tekst to nie jest link.",
             "required": "Link jest wymagany."
           },
           "notes": {
             "maxLength": "Twoje notatki są za długie."
           },
           "interview": {
+            "impossible_before_appl": "Rozmowa rekrutacyjna nie mogła się odbyć przed złożeniem aplikacji.",
             "count": {
-              "minValue": "Minimalna wartość to 0.",
-              "required": "Liczba rozmów rekrutacyjnych jest wymagana, w przypadku gdy rozmowa się odbyła."
+              "minValue": "Liczba rozmów rekrutacyjnych jest za mała.",
+              "maxValue": "Liczba rozmów rekrutacyjnych jest za duża.",
+              "required": "Liczba rozmów rekrutacyjnych jest wymagana, w przypadku gdy rozmowa się odbyła.",
+              "impossible": "Liczba rozmów rekrutacyjnych musi wynosić 0, jeśli rozmowa się nie odbyła."
             }
           },
           "salary": {
@@ -129,6 +154,20 @@
             "required": "Waluta jest wymagana, gdy wprowadzono wartość wynagrodzenia.",
             "invalid": "Wprowadzona waluta jest nieprawidłowa, użyj trzyliterowego kodu waluty, np. PLN.",
             "notFound": "Podana waluta nie została znaleziona."
+          },
+          "feedback": {
+            "too_long": "Informacja zwrotna jest za długa.",
+            "impossible_before_appl": "Informacja zwrotna nie mogła zostać otrzymana przed złożeniem aplikacji."
+          },
+          "status": {
+            "incorrect": {
+              "before_appl": "Nieprawidłowy status oferty przed złożeniem aplikacji.",
+              "after_appl": "Nieprawidłowy status oferty po złożeniu aplikacji.",
+              "interview_not_happened": "Status oferty nie może być ustawiony jako „rozmowa się odbyła”, jeśli żadna rozmowa nie miała miejsca."
+            }
+          },
+          "expirationDate": {
+            "beforeToday": "Data wygaśnięcia nie może być w przeszłości."
           }
         }
       },
@@ -155,6 +194,7 @@
           "general": "Ogólne",
           "roleCharacteristics": "Cechy stanowiska",
           "workStyle": "Styl pracy",
+          "additionalDetails": "Dodatkowe informacje",
           "role": "Stanowisko",
           "url": "Strona internetowa",
           "companyName": "Nazwa firmy",

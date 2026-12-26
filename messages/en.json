@@ -97,28 +97,53 @@
     },
     "create": {
       "errors": {
+        "address": {
+          "city": {
+            "too_long": "City name is too long."
+          },
+          "country": {
+            "too_long": "Country name is too long."
+          },
+          "street": {
+            "too_long": "Street name is too long."
+          },
+          "streetNumber": {
+            "too_long": "Building number is too long."
+          },
+          "apartmentNumber": {
+            "too_long": "Apartment number is too long."
+          }
+        },
         "skills": {
-          "maxLength": "Skill title is too long."
+          "maxLength": "Skill title is too long.",
+          "minLength": "Skill title is too short."
         },
         "company": {
-          "name": "Company name is required.",
+          "name": {
+            "required": "Company name is required.",
+            "too_long": "Company name is too long."
+          },
           "notFound": "Specified company's not found"
         },
         "offer": {
           "role": {
-            "required": "Role is required."
+            "required": "Role is required.",
+            "too_long": "Role is too long."
           },
           "url": {
-            "notAnUrl": "Provided text is not an URL.",
+            "not_url": "Provided text is not a URL.",
             "required": "URL is required."
           },
           "notes": {
             "maxLength": "Your notes are too long."
           },
           "interview": {
+            "impossible_before_appl": "Interview could not have happened before applying.",
             "count": {
-              "minValue": "Minimum value is 0.",
-              "required": "Number of interviews is required, since you've been interviewed."
+              "minValue": "Interview count is too low.",
+              "maxValue": "Interview count is too big.",
+              "required": "Number of interviews is required, since you've been interviewed.",
+              "impossible": "Interview count must be 0 when no interview has happened."
             }
           },
           "salary": {
@@ -129,6 +154,20 @@
             "required": "Currency is required when value of salary is entered.",
             "invalid": "Entered currency is invalid, use 3-letter currency code, e.g. USD.",
             "notFound": "Specified currency's not found."
+          },
+          "feedback": {
+            "too_long": "Feedback is too long.",
+            "impossible_before_appl": "Feedback could not have been given before application."
+          },
+          "status": {
+            "incorrect": {
+              "before_appl": "Incorrect offer status before application.",
+              "after_appl": "Incorrect offer status after application.",
+              "interview_not_happened": "Offer status must not be interviewed when it has not happened."
+            }
+          },
+          "expirationDate": {
+            "beforeToday": "Expiration date cannot be in the past."
           }
         }
       },
@@ -155,6 +194,7 @@
           "general": "General",
           "roleCharacteristics": "Role characteristics",
           "workStyle": "Work style",
+          "additionalDetails": "Additional details",
           "role": "Role",
           "url": "Website",
           "companyName": "Company",
