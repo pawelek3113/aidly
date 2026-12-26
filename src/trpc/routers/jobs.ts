@@ -1,6 +1,7 @@
-import { isTerminalStatus } from "@/lib/is-terminal-job-status";
+import { resolveJobApplicationState } from "@/lib/jobs-helpers";
 import { createJobOfferSchema } from "@/lib/schemas/job-offer";
 import { getPortal } from "@/lib/utils";
+import { type db } from "@/server/db";
 import {
   jobCompany,
   jobOffer,
@@ -17,6 +18,49 @@ import { eq, inArray, ne, sql } from "drizzle-orm";
 import z from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
+type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const resolveCompanyId = async (
+  tx: DbTransaction,
+  company: { id?: string; name: string }
+) => {
+  if (company.id) {
+    const existing = await tx.query.jobCompany.findFirst({
+      where: { id: company.id },
+    });
+
+    if (!existing) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "jobs.create.errors.company.notFound",
+      });
+    }
+
+    return company.id;
+  }
+
+  const name = company.name.trim();
+  const findByLowerName = () =>
+    tx
+      .select({ id: jobCompany.id })
+      .from(jobCompany)
+      .where(eq(sql`lower(${jobCompany.name})`, name.toLowerCase()))
+      .limit(1);
+
+  const [existing] = await findByLowerName();
+  if (existing) {
+    return existing.id;
+  }
+
+  const [inserted] = await tx
+    .insert(jobCompany)
+    .values({ name })
+    .onConflictDoNothing()
+    .returning({ id: jobCompany.id });
+
+  return inserted?.id ?? (await findByLowerName())[0].id;
+};
+
 export const jobsRouter = createTRPCRouter({
   add: protectedProcedure
     .input(createJobOfferSchema)
@@ -29,49 +73,25 @@ export const jobsRouter = createTRPCRouter({
           skills,
           expirationDate,
           status,
+          interviewHappened,
+          interviewCount,
+          hasApplied,
           ...job
         } = input;
 
-        let newStatus = status;
-
-        if (status && !isTerminalStatus(status) && job.interviewHappened) {
-          newStatus = "interviewed";
-        }
-
-        const exp = expirationDate ? endOfDay(expirationDate) : null;
-
-        const portal = getPortal(job?.url);
-
-        let companyId;
-
-        if (company.id) {
-          // autocompletion
-          const existing = await tx.query.jobCompany.findFirst({
-            where: { id: company.id },
+        const { status: newStatus, interviewCount: newInterviewCount } =
+          resolveJobApplicationState({
+            hasApplied,
+            interviewCount,
+            interviewHappened,
+            status,
           });
 
-          if (!existing) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: "jobs.create.errors.company.notFound",
-            });
-          }
-          companyId = company.id;
-        } else {
-          // user typed company name without picking a suggestion
-          const name = company.name.trim();
-          await tx.insert(jobCompany).values({ name }).onConflictDoNothing();
+        const exp = expirationDate ? endOfDay(expirationDate) : null;
+        const portal = getPortal(job?.url);
+        const companyId = await resolveCompanyId(tx, company);
 
-          const [row] = await tx
-            .select({ id: jobCompany.id })
-            .from(jobCompany)
-            .where(eq(sql`lower(${jobCompany.name})`, name.toLowerCase()))
-            .limit(1);
-
-          companyId = row.id;
-        }
-
-        const [newAddress] = address
+        const [newAddress] = Object.values(address).some((v) => !!v?.trim())
           ? await tx
               .insert(jobOfferAddress)
               .values(address)
@@ -83,6 +103,7 @@ export const jobsRouter = createTRPCRouter({
           .values({
             ...job,
             status: newStatus,
+            interviewCount: newInterviewCount,
             expirationDate: exp,
             portal,
             userId: ctx.user.id,
@@ -172,7 +193,7 @@ export const jobsRouter = createTRPCRouter({
   }),
 
   searchCompany: protectedProcedure
-    .input(z.object({ name: z.string() }))
+    .input(z.object({ name: z.string().trim().max(50) }))
     .query(async ({ ctx, input }) => {
       return await ctx.db.query.jobCompany.findMany({
         where: { name: { ilike: `%${input.name}%` } },
@@ -181,7 +202,7 @@ export const jobsRouter = createTRPCRouter({
     }),
 
   searchCurrency: protectedProcedure
-    .input(z.object({ currency: z.string() }))
+    .input(z.object({ currency: z.string().trim().max(10) }))
     .query(async ({ ctx, input }) => {
       return await ctx.db.query.salaryCurrency.findMany({
         where: { currency: { ilike: `%${input.currency}%` } },
@@ -190,7 +211,7 @@ export const jobsRouter = createTRPCRouter({
     }),
 
   searchSkill: protectedProcedure
-    .input(z.object({ title: z.string() }))
+    .input(z.object({ title: z.string().trim().max(40) }))
     .query(async ({ ctx, input }) => {
       return await ctx.db.query.skill.findMany({
         where: { title: { ilike: `%${input.title}%` } },

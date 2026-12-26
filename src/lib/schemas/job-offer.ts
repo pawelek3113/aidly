@@ -17,7 +17,7 @@ export const companySchema = createInsertSchema(jobCompany, {
     s
       .trim()
       .min(1, "jobs.create.errors.company.name.required")
-      .max(200, "jobs.create.errors.company.name.too_long"),
+      .max(50, "jobs.create.errors.company.name.too_long"),
 })
   .omit({
     id: true,
