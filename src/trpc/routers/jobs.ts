@@ -137,6 +137,7 @@ export const jobsRouter = createTRPCRouter({
 
         if (skills && skills?.length > 0) {
           const titles = [...new Set(skills.map((s) => s.title.trim()))];
+          const lowerTitles = titles.map((t) => t.toLowerCase());
 
           await tx
             .insert(skillTable)
@@ -146,7 +147,7 @@ export const jobsRouter = createTRPCRouter({
           const rows = await tx
             .select({ id: skillTable.id })
             .from(skillTable)
-            .where(inArray(skillTable.title, titles));
+            .where(inArray(sql`lower(${skillTable.title})`, lowerTitles));
 
           await tx
             .insert(jobOfferSkill)
