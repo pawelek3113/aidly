@@ -51,7 +51,7 @@ export const Section = ({
   };
 
   return (
-    <section className={cn("flex flex-col gap-2", className)}>
+    <section className={cn("flex flex-col", className)}>
       <div
         {...(clickable && {
           tabIndex: 0,
@@ -105,7 +105,7 @@ export const Section = ({
         {heading && typeof heading !== "string" && heading}
       </div>
       <motion.div
-        className={cn("flex flex-col gap-2 overflow-hidden", contentClassName)}
+        className="overflow-hidden"
         initial={false}
         animate={{
           opacity: +isExpanded,
@@ -114,7 +114,15 @@ export const Section = ({
         transition={{ duration: 0.2, ease: "easeInOut" }}
         inert={!isExpanded}
       >
-        {children}
+        <div
+          className={cn(
+            "flex flex-col gap-2",
+            !nonExpandable && "pt-2",
+            contentClassName
+          )}
+        >
+          {children}
+        </div>
       </motion.div>
     </section>
   );
