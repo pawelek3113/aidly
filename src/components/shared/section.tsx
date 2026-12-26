@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { MouseEvent, ReactNode, useState } from "react";
 import { BrandHeading } from "../brand/brand-heading";
 import { Button } from "../ui/button";
@@ -104,23 +104,18 @@ export const Section = ({
 
         {heading && typeof heading !== "string" && heading}
       </div>
-      <AnimatePresence initial={false}>
-        {isExpanded && (
-          <motion.div
-            className={cn(
-              "flex flex-col gap-2 overflow-hidden",
-              contentClassName
-            )}
-            key="content"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <motion.div
+        className={cn("flex flex-col gap-2 overflow-hidden", contentClassName)}
+        initial={false}
+        animate={{
+          opacity: +isExpanded,
+          height: isExpanded ? "auto" : 0,
+        }}
+        transition={{ duration: 0.2, ease: "easeInOut" }}
+        inert={!isExpanded}
+      >
+        {children}
+      </motion.div>
     </section>
   );
 };
