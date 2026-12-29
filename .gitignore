@@ -52,3 +52,5 @@ node_modules/
 /playwright/.auth/
 
 todo.md
+
+.vitest/

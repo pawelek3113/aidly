@@ -11,6 +11,8 @@
     "lint:fix": "eslint . --fix",
     "format:check": "bunx prettier --check .",
     "format:write": "bunx prettier --write .",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
     "test:e2e:install": "npx playwright install",
     "test:e2e": "docker compose up -d db-test && npx playwright test",
     "test:e2e:ui": "docker compose up -d db-test && npx playwright test --ui",
@@ -88,7 +90,8 @@
     "start-server-and-test": "^3.0.12",
     "tailwindcss": "^4",
     "tsx": "^4.23.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "ignoreScripts": [
     "sharp",
