@@ -121,4 +121,57 @@ describe("Job graph tests", () => {
     expect(appliedInterviewedLink?.sourceId).toBe("applied");
     expect(appliedInterviewedLink?.targetId).toBe("interviewed_1");
   });
+
+  test("direct hire", () => {
+    const jobs = [makeJob({ status: "hired", interviewCount: 0 })];
+    const graph = buildGraph(jobs);
+
+    expect(graph.nodes.length).toBe(3); // saved, applied, hired_0
+    expect(graph.nodes.map((n) => n.id)).toEqual([
+      "saved",
+      "applied",
+      "hired_0",
+    ]);
+
+    graph.nodes.forEach((n) => {
+      expect(n.totalJobs.length).toBe(1);
+    });
+
+    const links = [
+      findLink(graph, "saved->applied"),
+      findLink(graph, "applied->hired_0"),
+    ];
+
+    expect(graph.links).toEqual(links);
+  });
+
+  test("accumulating rails", () => {
+    const jobs = [
+      makeJob({ status: "ghosted", interviewCount: 0 }),
+      makeJob({ status: "ghosted", interviewCount: 0 }),
+      makeJob({ status: "ghosted", interviewCount: 1 }),
+      makeJob({ status: "ghosted", interviewCount: 2 }),
+
+      makeJob({ status: "rejected", interviewCount: 1 }),
+      makeJob({ status: "rejected", interviewCount: 1 }),
+      makeJob({ status: "rejected", interviewCount: 2 }),
+    ];
+    const graph = buildGraph(jobs);
+
+    expect(graph.nodes.length).toBe(9);
+    expect(graph.nodes.map((n) => n.id)).toEqual([
+      "saved",
+      "applied",
+
+      "ghosted_0",
+
+      "interviewed_1",
+      "ghosted_1",
+      "rejected_1",
+
+      "interviewed_2",
+      "ghosted_2",
+      "rejected_2",
+    ]);
+  });
 });
