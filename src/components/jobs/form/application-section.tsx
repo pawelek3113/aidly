@@ -11,7 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { isTerminalStatus } from "@/lib/is-terminal-job-status";
+import { isTerminalStatus } from "@/lib/jobs/is-terminal-status";
 import { type JobOfferFormInput } from "@/lib/schemas/job-offer";
 import { offerStatusEnum } from "@/server/db/schema/enums";
 import { useTranslations } from "next-intl";

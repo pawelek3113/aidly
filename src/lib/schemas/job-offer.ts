@@ -10,7 +10,7 @@ import { INITIAL_STATUS } from "@/types";
 import { isBefore, startOfToday } from "date-fns";
 import { createInsertSchema } from "drizzle-orm/zod";
 import z, { boolean, type ZodType } from "zod";
-import { emptyToNull, SalaryDraft, SalaryOutput } from "../salary-helpers";
+import { emptyToNull, SalaryDraft, SalaryOutput } from "../jobs/salary-helpers";
 
 export const companySchema = createInsertSchema(jobCompany, {
   name: (s) =>

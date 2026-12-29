@@ -1,5 +1,5 @@
 "use client";
-import { isTerminalStatus } from "@/lib/is-terminal-job-status";
+import { isTerminalStatus } from "@/lib/jobs/is-terminal-status";
 import { cn } from "@/lib/utils";
 import { Job } from "@/trpc/routers/jobs";
 import {

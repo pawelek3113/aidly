@@ -1,4 +1,4 @@
-import { resolveJobApplicationState } from "@/lib/jobs-helpers";
+import { resolveJobApplicationState } from "@/lib/jobs/helpers";
 import { createJobOfferSchema } from "@/lib/schemas/job-offer";
 import { getPortal } from "@/lib/utils";
 import { type db } from "@/server/db";

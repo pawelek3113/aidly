@@ -1,5 +1,5 @@
 import { Status } from "@/server/db/schema/tables";
-import { isTerminalStatus } from "./is-terminal-job-status";
+import { isTerminalStatus } from "./is-terminal-status";
 
 type ResolveStatusProps = {
   hasApplied: boolean;

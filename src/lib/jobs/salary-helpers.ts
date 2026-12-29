@@ -1,5 +1,5 @@
 import z from "zod";
-import { salaryFormSchema, salarySchema } from "./schemas/job-offer";
+import { salaryFormSchema, salarySchema } from "@/lib/schemas/job-offer";
 
 export type SalaryInput = z.input<typeof salarySchema>;
 export type SalaryOutput = z.output<typeof salaryFormSchema>;
